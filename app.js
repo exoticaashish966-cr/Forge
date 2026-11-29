@@ -671,7 +671,7 @@ function rYou(){
       <button class="btn soft wide" type="button" data-act="alerts" style="margin-top:8px">${alerts?'Test alert sound':'Turn on in-app alert sound'}</button>
       <p class="xs mut" style="margin-top:8px">Calendar reminders pop up even when Forge is closed. In-app nudges and sounds work while it's open.</p></div>
     <h2>AI features</h2><div class="card"><p class="sm">Food photos, the coach, the plan builder and session analysis use Google Gemini with your own free key. It's stored only on this phone.</p>
-      <form id="keyForm" class="row"><input name="k" type="password" autocomplete="off" placeholder="${aiKey()?'Key saved — paste to replace':'Paste your Gemini API key'}" style="flex:1" aria-label="Gemini API key"><button class="btn c">Save</button></form>
+      <form id="keyForm" class="row"><input name="k" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${aiKey()?'Key saved — paste to replace':'Paste your Gemini API key'}" style="flex:1" aria-label="Gemini API key"><button class="btn c">Save</button></form>
       <div class="row" style="margin-top:8px"><a class="btn soft" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a>${aiKey()?'<button class="btn soft" type="button" data-act="testKey">Test</button><button class="btn ghost" type="button" data-act="clearKey">Remove</button>':''}</div>
       <p class="xs mut" style="margin-top:8px">${aiKey()?`Key saved${LS.get('gmodel')?' · '+esc(LS.get('gmodel')):''}.`:'No key yet — everything except AI works without one.'} On Google's free tier, what you send may be used to improve Google's products, so keep private details out of notes.</p></div>
     <h2>Your data</h2><div class="card"><p class="sm">Stored on this phone only — no account, no subscription. Removing Forge from your Home Screen deletes its data, so back up every week or two.</p>
@@ -815,7 +815,7 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.rem){const rm={...(S.profile.remind||{})};rm[el.dataset.rem]=el.type==='checkbox'?el.checked:num(el.value,60);S.profile.remind=rm;save('profile',S.profile)}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,g=n=>f.elements[n]?.value??'';
   if(f.id==='pform')submitProfile(f);
-  if(f.id==='keyForm'){const k=g('k').trim();if(!/^[A-Za-z0-9_\-]{20,}$/.test(k)){toast('That doesn’t look like an API key.');return}LS.set('gkey',k);LS.del('gmodel');toast('Key saved on this phone.');rYou()}
+  if(f.id==='keyForm'){let k=g('k').replace(/\s+/g,'').replace(/^["'“”‘’`]+|["'“”‘’`]+$/g,'').replace(/^.*?key=/i,'');if(k.length<20){toast('That key looks too short — copy the whole key from Google AI Studio.');return}LS.set('gkey',k);LS.del('gmodel');toast('Key saved — checking it with Google…');rYou();gemini('Reply with only the word OK.').then(()=>toast('Your Gemini key works. AI features are on.')).catch(e=>toast(aiMsg(e?.code)+(e?.message?' ('+String(e.message).slice(0,90)+')':'')))}
   if(f.id==='healthForm')applyHealth(g('t'));
   if(f.id==='claudeForm'){try{const n=importData(JSON.parse(g('t')));$('#sheet').hidden=true;S.sheet=null;if(S.profile&&!S.plan){S.plan=defaultPlan(S.profile);save('plan',S.plan)}toast(`Imported ${n} items.`);render()}catch(e){toast('Couldn’t read that — paste the full text from Copy my data.')}}
   if(f.id==='codeForm'){stopScanner();offBarcode(g('c'))}
